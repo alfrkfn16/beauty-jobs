@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-UPDATED = "2026-12-02"  # 공고를 다시 찾은 날 (jobs.csv 고칠 때 같이 바꾸기)
+UPDATED = "2026-12-03"  # 공고를 다시 찾은 날 (jobs.csv 고칠 때 같이 바꾸기)
 
 st.set_page_config(page_title="뷰티 공고", page_icon="💄", layout="wide")
 
@@ -181,7 +181,7 @@ def calendar(dated):
                 e = html.escape
                 memo = f'<div>💬 {e(r["메모"])}</div>' if r["메모"] else ""
                 return (
-                    f'<details><summary class="{r["적합도"]}">{e(r["회사"].split(" (")[0])}</summary>'
+                    f'<details name="cal"><summary class="{r["적합도"]}">{e(r["회사"].split(" (")[0])}</summary>'
                     f'<div class="pop">{DOT[r["적합도"]]} <b>{e(r["회사"])}</b><div>{e(r["공고"])}</div>'
                     f'<div class="m">마감 {r["마감일자"]} · {e(r["분야"])} · {e(r["조건"])}</div>{memo}'
                     f'<a href="{e(r["링크"])}" target="_blank">원문 보기 ({e(r["지원경로"])}) ↗</a></div></details>'
