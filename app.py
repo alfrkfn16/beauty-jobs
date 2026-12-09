@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-UPDATED = "2026-12-04"  # 공고를 다시 찾은 날 (jobs.csv 고칠 때 같이 바꾸기)
+UPDATED = "2026-12-09"  # 공고를 다시 찾은 날 (jobs.csv 고칠 때 같이 바꾸기)
 
 st.set_page_config(page_title="뷰티 공고", page_icon="💄", layout="wide")
 
