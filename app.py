@@ -9,12 +9,12 @@ UPDATED = "2026-12-09"  # 공고를 다시 찾은 날 (jobs.csv 고칠 때 같�
 st.set_page_config(page_title="뷰티 공고", page_icon="💄", layout="wide")
 
 GRADE = {
-    "A": "🔵 A · OEM·ODM 국내영업 + 경력 조건 맞음",
-    "B": "🟢 B · 잘 맞지만 하나 확인 필요",
-    "C": "🟠 C · 경력이 높거나 직무가 조금 다름",
+    "A": "🔵 A · 영업 (OEM·ODM 국내영업·영업관리·영업지원)",
+    "B": "🟢 B · 상품기획 (제조사·브랜드사 BM)",
+    "C": "🟠 C · 조색 (화장품·네일 조색)",
 }
 DOT = {"A": "🔵", "B": "🟢", "C": "🟠"}
-KINDS = ["영업", "제조사 BM", "브랜드 BM"]
+KINDS = ["영업", "제조사 BM", "브랜드 BM", "조색"]
 REGIONS = ["서울", "경기", "인천"]
 
 
@@ -56,27 +56,25 @@ with st.expander("찾은 기준 (지원자 조건)"):
         """
 | | |
 |---|---|
-| 희망 직무 | 화장품 제조사 OEM·ODM **국내영업** (해외영업·수출은 뺌) |
+| 희망 직무 | 화장품 OEM·ODM **국내영업** · 화장품 **상품기획(BM)** · 화장품·네일 **조색** (해외영업·수출은 뺌) |
 | 경력 | 네일 업계 BM(상품기획) 3년 + 화장품 업계 6개월 이상 → 관련 경력 약 3년 6개월 |
-| 바로 지원 가능 | 신입·경력, 경력무관, 1년↑, 3년↑, 3~10년 |
-| 조금 높음 | 4~5년↑ → 네일 BM 3년을 관련 경력으로 인정받으면 가능 (자기소개서에서 연결) |
-| 안 맞음 | 6~7년↑, 팀장·임원급 → C |
+| 경력 조건 | 공고마다 달라요. 카드에 적힌 경력을 보고 직접 확인하세요. |
 
-분야: **영업** = 국내영업·영업지원 · **제조사 BM** = OEM·ODM 회사의 상품기획·PM · **브랜드 BM** = 화장품 브랜드 회사의 상품기획(모두 C)
+색 = 분야: 🔵 **A 영업** · 🟢 **B 상품기획** (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품 브랜드 회사) · 🟠 **C 조색**
 """
     )
 
 # ---------- 필터 ----------
 with st.expander("🔍 필터", expanded=True):
     q = st.text_input("검색 (회사·공고 제목·지역·메모)", placeholder="예: 색조, 강남, 콜마")
-    st.caption("적합도 · 눌러서 켜고 끌 수 있어요")
-    gl = {"A": "🔵 **A** OEM·ODM 국내영업 + 경력 조건 맞음", "B": "🟢 **B** 잘 맞지만 하나 확인 필요",
-          "C": "🟠 **C** 경력이 높거나 직무가 조금 다름"}
+    st.caption("분야 · 눌러서 켜고 끌 수 있어요")
+    gl = {"A": "🔵 **A 영업** OEM·ODM 국내영업·영업관리·영업지원", "B": "🟢 **B 상품기획** 제조사·브랜드사 BM",
+          "C": "🟠 **C 조색** 화장품·네일 조색"}
     grades = [g for g, c in zip(gl, st.columns(3)) if c.toggle(gl[g], value=True, key="g" + g)]
-    st.caption("분야")
+    st.caption("세부 분야")
     kl = {"영업": "**영업** 국내영업·영업지원", "제조사 BM": "**제조사 BM** OEM·ODM 회사 상품기획·PM",
-          "브랜드 BM": "**브랜드 BM** 화장품 브랜드사 상품기획"}
-    kinds = [k for k, c in zip(kl, st.columns(3)) if c.toggle(kl[k], value=True, key="k" + k)]
+          "브랜드 BM": "**브랜드 BM** 화장품 브랜드사 상품기획", "조색": "**조색** 화장품·네일 조색"}
+    kinds = [k for k, c in zip(kl, st.columns(4)) if c.toggle(kl[k], value=True, key="k" + k)]
     st.caption("지역")
     regions = [r for r, c in zip(REGIONS + ["기타"], st.columns(4)) if c.toggle(r, value=True, key="r" + r)]
     within = st.selectbox("마감", ["전체", "3일 안", "7일 안", "14일 안", "30일 안"])
@@ -98,7 +96,7 @@ if q.strip():
     for w in q.split():
         f = f[hay.loc[f.index].str.contains(w, case=False, regex=False)]
 
-# 정렬: 적합도 → 마감 가까운 순 (상시·채용시는 뒤로)
+# 정렬: 분야(A·B·C) → 마감 가까운 순 (상시·채용시는 뒤로)
 f = f.assign(_k=f["남은날"].fillna(999)).sort_values(["적합도", "_k"]).drop(columns="_k")
 
 soon = f[f["남은날"] <= 3].sort_values("남은날")
