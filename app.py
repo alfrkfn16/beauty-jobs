@@ -99,9 +99,11 @@ if q.strip():
 # 정렬: 분야(A·B·C) → 마감 가까운 순 (상시·채용시는 뒤로)
 f = f.assign(_k=f["남은날"].fillna(999)).sort_values(["적합도", "_k"]).drop(columns="_k")
 
-soon = f[f["남은날"] <= 3].sort_values("남은날")
-if len(soon):
-    st.warning("⏰ 곧 마감: " + " · ".join(f"{esc(r.회사)} ({r['마감일자']})" for _, r in soon.iterrows()))
+st.info(
+    "🔵 **A 영업**: 화장품 OEM·ODM 회사의 국내영업·영업관리·영업지원  \n"
+    "🟢 **B 상품기획**: 제품을 기획·개발하는 BM (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품·네일 브랜드 회사)  \n"
+    "🟠 **C 조색**: 화장품·네일 제품의 색을 맞추고 컬러를 개발하는 일"
+)
 
 view = st.radio("보기", ["달력", "카드", "표"], horizontal=True, label_visibility="collapsed")
 
