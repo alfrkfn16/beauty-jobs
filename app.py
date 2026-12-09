@@ -11,9 +11,10 @@ st.set_page_config(page_title="뷰티 공고", page_icon="💄", layout="wide")
 GRADE = {
     "A": "🔵 A · 영업 (OEM·ODM 국내영업·영업관리·영업지원)",
     "B": "🟢 B · 상품기획 (제조사·브랜드사 BM)",
-    "C": "🟠 C · 조색 (화장품·네일 조색)",
+    "C": "🟠 C · 조색 (화장품 조색)",
+    "D": "🟣 D · 네일 (네일 회사 상품기획·조색)",
 }
-DOT = {"A": "🔵", "B": "🟢", "C": "🟠"}
+DOT = {"A": "🔵", "B": "🟢", "C": "🟠", "D": "🟣"}
 KINDS = ["영업", "제조사 BM", "브랜드 BM", "조색"]
 REGIONS = ["서울", "경기", "인천"]
 
@@ -56,11 +57,11 @@ with st.expander("찾은 기준 (지원자 조건)"):
         """
 | | |
 |---|---|
-| 희망 직무 | 화장품 OEM·ODM **국내영업** · 화장품 **상품기획(BM)** · 화장품·네일 **조색** (해외영업·수출은 뺌) |
+| 희망 직무 | 화장품 OEM·ODM **국내영업** · 화장품 **상품기획(BM)** · 화장품 **조색** · **네일** 회사 상품기획·조색 (해외영업·수출은 뺌) |
 | 경력 | 네일 업계 BM(상품기획) 3년 + 화장품 업계 6개월 이상 → 관련 경력 약 3년 6개월 |
 | 경력 조건 | 공고마다 달라요. 카드에 적힌 경력을 보고 직접 확인하세요. |
 
-색 = 분야: 🔵 **A 영업** · 🟢 **B 상품기획** (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품 브랜드 회사) · 🟠 **C 조색**
+색 = 분야: 🔵 **A 영업** · 🟢 **B 상품기획** (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품 브랜드 회사) · 🟠 **C 조색** · 🟣 **D 네일**
 """
     )
 
@@ -69,8 +70,8 @@ with st.expander("🔍 필터", expanded=True):
     q = st.text_input("검색 (회사·공고 제목·지역·메모)", placeholder="예: 색조, 강남, 콜마")
     st.caption("분야 · 눌러서 켜고 끌 수 있어요")
     gl = {"A": "🔵 **A 영업** OEM·ODM 국내영업·영업관리·영업지원", "B": "🟢 **B 상품기획** 제조사·브랜드사 BM",
-          "C": "🟠 **C 조색** 화장품·네일 조색"}
-    grades = [g for g, c in zip(gl, st.columns(3)) if c.toggle(gl[g], value=True, key="g" + g)]
+          "C": "🟠 **C 조색** 화장품 조색", "D": "🟣 **D 네일** 네일 회사 상품기획·조색"}
+    grades = [g for g, c in zip(gl, st.columns(4)) if c.toggle(gl[g], value=True, key="g" + g)]
     st.caption("세부 분야")
     kl = {"영업": "**영업** 국내영업·영업지원", "제조사 BM": "**제조사 BM** OEM·ODM 회사 상품기획·PM",
           "브랜드 BM": "**브랜드 BM** 화장품 브랜드사 상품기획", "조색": "**조색** 화장품·네일 조색"}
@@ -99,10 +100,14 @@ if q.strip():
 # 정렬: 분야(A·B·C) → 마감 가까운 순 (상시·채용시는 뒤로)
 f = f.assign(_k=f["남은날"].fillna(999)).sort_values(["적합도", "_k"]).drop(columns="_k")
 
-st.info(
-    "🔵 **A 영업**: 화장품 OEM·ODM 회사의 국내영업·영업관리·영업지원  \n"
-    "🟢 **B 상품기획**: 제품을 기획·개발하는 BM (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품·네일 브랜드 회사)  \n"
-    "🟠 **C 조색**: 화장품·네일 제품의 색을 맞추고 컬러를 개발하는 일"
+# st.info는 첫 이모지를 아이콘으로 빼서 줄이 어긋남 → 직접 상자로 그림
+st.markdown(
+    '<div style="background:rgba(59,130,246,.08);border-radius:8px;padding:10px 16px;line-height:1.9;margin-bottom:12px">'
+    "🔵 <b>A 영업</b>: 화장품 OEM·ODM 회사의 국내영업·영업관리·영업지원<br>"
+    "🟢 <b>B 상품기획</b>: 제품을 기획·개발하는 BM (제조사 BM = OEM·ODM 회사, 브랜드 BM = 화장품 브랜드 회사)<br>"
+    "🟠 <b>C 조색</b>: 화장품 제품의 색을 맞추고 컬러를 개발하는 일<br>"
+    "🟣 <b>D 네일</b>: 네일 회사의 상품기획·조색 (젤네일·인조네일 등)</div>",
+    unsafe_allow_html=True,
 )
 
 view = st.radio("보기", ["달력", "카드", "표"], horizontal=True, label_visibility="collapsed")
@@ -143,6 +148,7 @@ CAL_CSS = """<style>
 .cal summary.A{background:rgba(59,130,246,.15);border-color:#3b82f6}
 .cal summary.B{background:rgba(34,197,94,.15);border-color:#22c55e}
 .cal summary.C{background:rgba(249,115,22,.15);border-color:#f97316}
+.cal summary.D{background:rgba(155,77,202,.15);border-color:#9b4dca}
 .cal details[open] summary{outline:2px solid #3b82f6}
 .cal .pop{position:absolute;z-index:50;top:calc(100% + 3px);left:0;width:250px;background:#fff;color:#222;
  border:1px solid #d0d0d0;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:8px 10px;font-size:12px;line-height:1.5}
@@ -228,7 +234,7 @@ elif view == "표":
         },
     )
 else:
-    for g in ["A", "B", "C"]:
+    for g in ["A", "B", "C", "D"]:
         part = f[f["적합도"] == g]
         if part.empty:
             continue
