@@ -72,10 +72,6 @@ with st.expander("🔍 필터", expanded=True):
     gl = {"A": "🔵 **A 영업** OEM·ODM 국내영업·영업관리·영업지원", "B": "🟢 **B 상품기획** 제조사·브랜드사 BM",
           "C": "🟠 **C 조색** 화장품 조색", "D": "🟣 **D 네일** 네일 회사 상품기획·조색"}
     grades = [g for g, c in zip(gl, st.columns(4)) if c.toggle(gl[g], value=True, key="g" + g)]
-    st.caption("세부 분야")
-    kl = {"영업": "**영업** 국내영업·영업지원", "제조사 BM": "**제조사 BM** OEM·ODM 회사 상품기획·PM",
-          "브랜드 BM": "**브랜드 BM** 화장품 브랜드사 상품기획", "조색": "**조색** 화장품·네일 조색"}
-    kinds = [k for k, c in zip(kl, st.columns(4)) if c.toggle(kl[k], value=True, key="k" + k)]
     st.caption("지역")
     regions = [r for r, c in zip(REGIONS + ["기타"], st.columns(4)) if c.toggle(r, value=True, key="r" + r)]
     within = st.selectbox("마감", ["전체", "3일 안", "7일 안", "14일 안", "30일 안"])
@@ -83,7 +79,7 @@ with st.expander("🔍 필터", expanded=True):
     only_new = c5.checkbox(f"🆕 새 공고만 ({UPDATED} 추가)")
     keep_open = c6.checkbox("상시·채용시 공고도 보기", value=True)
 
-f = df[df["적합도"].isin(grades) & df["분야"].isin(kinds)]
+f = df[df["적합도"].isin(grades)]
 f = f[f["지역"].apply(lambda rs: any(r in regions for r in rs))]
 if within != "전체":
     n = int(within.split("일")[0])
